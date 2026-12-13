@@ -139,9 +139,8 @@ select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 <div class="scroll"><table class="g" id="grid"></table></div><details style="margin-top:8px"><summary>表を貼り付けて取り込む(Excel・出馬表のコピー)</summary>
 <textarea id="paste" placeholder="1行目に項目名(枠・馬番・馬名・性齢/性別・馬齢・騎手・厩舎/調教師・人気・馬体重・前走体重・脚質・前走間隔・種牡馬・母父)があれば自動で対応付けます。タブ区切りまたはカンマ区切り。"></textarea>
 <div class="row"><button id="imp">取り込む(現在の表を置き換え)</button></div></details>
-<p class="note">JRA公式の出馬表PDF(文字が選択できるもの)を読み込むと、レース条件と出走馬(前走体重を含む)を自動入力します。netkeibaのPDF新聞は文字化けするため非対応です(貼り付けを使ってください)。</p>
-<p class="note"><b>予想に使う項目:</b> 全頭の値がそろっている項目だけを使います。1頭でも空欄(または照合できない人名)があると、その項目は全頭で使いません。当日の馬体重を全頭入力すると、前走体重との増減も予想に使います。</p>
-<p class="note">人名はDBの表記(例:川田将雅)でも出馬表の略称(例:川田)でも入力できます。略称は出走数の多い人に自動照合し、右端の「照合」欄に結果を出します(?は候補が複数、×は該当なし)。種牡馬・母父は、日本の馬はカタカナ、外国の馬は英字で入力すると照合されます。前走間隔は週数(初出走は「初」)。</p>
+<p class="note">JRA出馬表PDFを読み込むと自動入力します(netkeibaのPDFは非対応)。</p>
+<p class="note">人名・血統は略称でも入力できます(右端の「照合」欄で確認)。</p>
 <datalist id="dl_jockey"></datalist><datalist id="dl_trainer"></datalist><datalist id="dl_sire"></datalist><datalist id="dl_bms"></datalist></div>
 <div class="panel" id="scpanel"><h2>展開と人気の重み</h2>
 <div class="row2"><label>予想方式<select id="pmeth"><option value="combo" selected>新方式(組み合わせ統計)</option><option value="old">従来方式(項目別)</option></select></label>
@@ -154,21 +153,21 @@ select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 <label class="noprint" style="flex-direction:row;align-items:center;gap:8px;margin:6px 0">人気の扱い<select id="pmode" style="width:auto"><option value="both">人気を使う+使わない(両方を並べる)</option><option value="use">人気を使う</option><option value="no">人気を使わない</option></select></label>
 <div class="scroll"><table class="rk" id="rk"></table></div>
 <div class="btns noprint"><button class="pri" id="csv">CSVで出力(項目の重み付き)</button><button id="prt">PDFで保存(印刷画面で「PDFに保存」を選択)</button><span class="note" id="wmsg"></span></div>
-<p class="note">過去のJRA約<span id="nn"></span>走から学習した統計モデルによる推定です(結果を保証するものではありません)。レース内で勝率の合計が100%、連対率が200%、複勝率が300%になるよう補正しています。人気が使えないと精度は大きく下がります。</p></div>
+<p class="note">過去のJRA約<span id="nn"></span>走からの推定です(結果を保証しません)。</p></div>
 <div class="panel" id="bpanel" style="display:none"><h2>買い目の提案(予想オッズ付き)</h2>
 <div class="row2"><label>買い方(券種)<select id="bt"><option value="tan">単勝</option><option value="fuku">複勝</option><option value="wide">ワイド</option><option value="uma">馬連</option><option value="umatan">馬単</option><option value="f3" selected>三連複</option><option value="t3">三連単</option></select></label>
 <label>組み立て方<select id="bstyle"><option value="form" selected>フォーメーション</option><option value="box">ボックス</option><option value="top">点数を指定(上位から選ぶ)</option></select></label>
 <label>点数<input id="bn" type="number" min="1" max="200" value="5" style="width:80px"></label>
 <label>予想の信頼度(%)<input id="bbl" type="number" min="0" max="100" step="10" value="50" style="width:80px"></label>
 <label>狙い<select id="bm"><option value="prob">的中確率重視</option><option value="bal" selected>バランス(確率×オッズ)</option><option value="ev">回収率重視(期待値)</option></select></label></div>
-<div class="row2" id="baxbox" style="margin-top:6px;align-items:center"><div><div class="note" style="margin:0 0 4px">軸馬(タップで選択。全ての買い目に含めます。★は推奨)</div><div id="bax" class="axs"></div></div><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="bfix" style="width:auto">軸を1着に固定(馬単・三連単)</label><button id="bax1" class="noprint">推奨軸馬を軸にする</button><button id="baxc" class="noprint">軸をクリア</button></div>
+<div class="row2" id="baxbox" style="margin-top:6px;align-items:center"><div><div class="note" style="margin:0 0 4px">軸馬(タップで選択・★は推奨)</div><div id="bax" class="axs"></div></div><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="bfix" style="width:auto">軸を1着に固定(馬単・三連単)</label><button id="bax1" class="noprint">推奨軸馬を軸にする</button><button id="baxc" class="noprint">軸をクリア</button></div>
 <div id="bform" style="display:none;margin-top:6px"><div class="row2"><label id="bfl1">1列目の頭数<input id="bf1" type="number" min="1" max="18" value="1" style="width:70px"></label><label id="bfl2">2列目の頭数<input id="bf2" type="number" min="1" max="18" value="3" style="width:70px"></label><label id="bfl3">3列目の頭数<input id="bf3" type="number" min="1" max="18" value="5" style="width:70px"></label><label id="bbxl" style="display:none">BOXの頭数<input id="bbx" type="number" min="1" max="18" value="5" style="width:70px"></label><button id="bfauto" class="noprint">自動選択に戻す</button></div>
-<div class="note" style="margin:4px 0">頭数を入力すると、アプリの予想から馬を自動で選びます(ボックスは選んだ馬の全ての組み合わせ)。馬番をタップすると、その列を手動で選べます(馬単・三連単は1着・2着・3着、それ以外は軸・2列目・3列目)。</div><div id="bfcols"></div></div>
+<div class="note" style="margin:4px 0">頭数を入力すると自動選択。馬番をタップすると手動で選べます。</div><div id="bfcols"></div></div>
 <p class="note" id="brec"></p><p class="note" id="bsum"></p><div class="scroll"><table class="rk" id="btab"></table></div>
 <div class="row2" style="margin-top:8px"><label>予想オッズを調べる(馬番をハイフンで)<input id="bq" placeholder="例 3-5-8" style="width:200px"></label><div id="bqres" style="padding-bottom:8px"></div></div>
-<p class="note">単勝オッズから、過去約3.4万レースの配当データで補正した予想オッズです(各券種の払戻率に合うよう、全組み合わせの合計で調整しています)(実際に的中した買い目との誤差の中央値は、馬連・馬単・複勝で約15%、三連複・三連単で約20%)。ワイドは馬連の補正を使った概算です。単勝オッズが全頭分入力されていないと、予想オッズと期待回収率は出せません。的中確率は、このアプリの予想(勝率)と単勝オッズ(市場の見方)を、「予想の信頼度」の割合で混ぜて計算しています(100%=予想のみ、0%=単勝オッズのみ。初期値は50%)。期待回収率=的中確率×予想オッズで、100%を超えても的中を保証するものではありません(このアプリの予想が正しい場合の値で、実際の回収率の検証はしていません)。「回収率重視」「バランス」は、的中確率が上位の組み合わせ(点数の6倍、または30通り)の中から選びます。</p></div>
+<p class="note">予想オッズは単勝オッズからの推定です(誤差の中央値: 馬連・馬単・複勝 約15%、三連 約20%)。期待回収率は目安です。</p></div>
 <div class="panel" id="uppanel" style="display:none"><h2>荒れやすさ</h2><div id="upbody"></div></div>
-<div class="panel" id="wpanel"><h2>予想に使用した項目の重み</h2><p class="note">「影響度」は、各項目を外したときの勝率の変化(対数倍率の絶対値)を全馬で平均し、使用項目の合計が100%になるよう換算したものです。倍率が1より大きいほど、その馬の勝率を押し上げた項目です。</p>
+<div class="panel" id="wpanel"><h2>予想に使用した項目の重み</h2><p class="note">影響度=各項目を外したときの勝率の変化の大きさ(合計100%)。</p>
 <div class="scroll"><table class="rk" id="wt1"></table></div><h2 style="margin-top:12px">馬ごとの項目別 勝率倍率</h2><div class="scroll"><table class="rk" id="wt2"></table></div>
 <h2 style="margin-top:12px">組み合わせ別の重み(新方式)</h2><div class="scroll"><table class="rk" id="wt5"></table></div>
 <div id="wref" style="display:none"><h2 style="margin-top:16px">参考:人気を使わない予測の項目の重み</h2><div class="scroll"><table class="rk" id="wt3"></table></div><h2 style="margin-top:12px">参考:馬ごとの項目別 勝率倍率(人気なし)</h2><div class="scroll"><table class="rk" id="wt4"></table></div></div></div>
@@ -528,7 +527,7 @@ function upsetInfo(od0,n,sf,dist,pid){
  return{lab,u1,u2,b1:mdl.u1.base,b2:mdl.u2.base,useO,rec}}
 function renderExtra(){
  const u=UPS;LAST.up=u;
- $('upbody').innerHTML=`<div style="font-size:26px;font-weight:700;color:${u.lab=='荒れ模様'?'var(--dn)':u.lab=='堅め'?'var(--up)':'var(--ac)'}">${u.lab}</div><p>最人気の馬が3着以内に入らない確率: <b>${pf(u.u1)}</b>(過去平均 ${pf(u.b1)})<br>勝ち馬が6番人気以下になる確率: <b>${pf(u.u2)}</b>(過去平均 ${pf(u.b2)})<br>人気の重みの推奨値: <b>${u.rec}%</b></p><p class="note">頭数・コース${u.useO?'・上位3頭の単勝オッズ':''}から推定${u.useO?'':'(単勝オッズが未入力のため精度は低めです)'}。堅め/標準/荒れ模様は、過去の同種レースを3等分した位置です。</p>`;
+ $('upbody').innerHTML=`<div style="font-size:26px;font-weight:700;color:${u.lab=='荒れ模様'?'var(--dn)':u.lab=='堅め'?'var(--up)':'var(--ac)'}">${u.lab}</div><p>最人気の馬が3着以内に入らない確率: <b>${pf(u.u1)}</b>(過去平均 ${pf(u.b1)})<br>勝ち馬が6番人気以下になる確率: <b>${pf(u.u2)}</b>(過去平均 ${pf(u.b2)})<br>人気の重みの推奨値: <b>${u.rec}%</b></p><p class="note">過去の同種レースを3等分した位置で判定。${u.useO?'':'(単勝オッズ未入力のため精度は低め)'}</p>`;
  $('uppanel').style.display='block';
 }
 const normName=s=>String(s||'').normalize('NFKC').replace(/[\s　]/g,'').replace(/^第\d+回/,'').replace(/\(?(?:Jpn|J\.?G|G)(?:[1-3]|III|II|I)\)?$/i,'').replace(/[()]/g,'').replace(/H?G[1-3]$/,'');
@@ -567,11 +566,11 @@ function buildRM(name,pid,sf){
 function gMsg(html,cls,keep){const g=$('gstat');g.innerHTML=html;g.className='gstat'+(cls?' '+cls:'');$('dinfo').innerHTML=keep?html:''}
 function getRM(pid,sf){
  const nm=$('gname').value.trim();
- if($('dmode').value!=='race'||!DATA){gMsg('予測データ: 通常(全レースのデータ)で予想中。'+(nm?'「'+nm+'」のデータを予想の補助に加えるには、「予測データ」を「重賞向け」にしてください(一覧から重賞名を選ぶと自動で切り替わります)。':'その重賞のデータを予想の補助に加えるには、レース名(重賞名)の欄に入力・選択してください。'),'',false);return null}
- if(!nm){gMsg('✗ 重賞向けモードですが、レース名(重賞名)が空です。一覧から選ぶか入力してください。通常のデータで予想中。','warn',false);return null}
+ if($('dmode').value!=='race'||!DATA){gMsg('予測データ: 通常(全レースのデータ)'+(nm?'(重賞データを補助に加えるには「重賞向け」を選択)':''),'',false);return null}
+ if(!nm){gMsg('✗ レース名(重賞名)が空です。通常のデータで予想中。','warn',false);return null}
  const key=nm+'|'+pid+'|'+sf;if(!(key in RMcache))RMcache[key]=buildRM(nm,pid,sf);const r=RMcache[key];
- if(!r){gMsg('✗ 「'+nm+'」の過去データが3回分以上見つかりません(別の名前・開催場所・芝/ダートの可能性)。通常のデータで予想中。','warn',false);return null}
- gMsg(`✓ 反映中: <b>${r.label}</b>の過去${r.runs}回・${r.rows.length}頭分のデータを、通常の予想(全レースのデータ)の補助として${$('rmw').value===''?25:$('rmw').value}%の重みで加えています(この重賞の過去データに無い騎手・調教師・血統などは影響なし=×1)。データ数が少ないため、軸はあくまで通常の予想です。荒れやすさは全レースのデータによります。`,'',true);
+ if(!r){gMsg('✗ 「'+nm+'」の過去データが3回分未満です。通常のデータで予想中。','warn',false);return null}
+ gMsg(`✓ 重賞データ: <b>${r.label}</b> 過去${r.runs}回・${r.rows.length}頭を補助に使用(重み${$('rmw').value===''?25:$('rmw').value}%)`,'',true);
  return r}
 function initGraded(){ensureRIDX();const opts=[];
  X.rn.forEach((k,rid)=>{const g=X.rg[rid];if(!g)return;const rows=RIDX.get(rid)||[];if(!rows.length)return;const cnt={};let runs=0;
@@ -620,7 +619,7 @@ function predictP(inp){
  if(!RM)return predictBase(inp);
  const v=RMW;if(v>=0.999)return predictRM(inp);if(v<=0.001)return predictBase(inp);
  const a=predictBase(inp),b=predictRM(inp);return a.map((p,k)=>sig((1-v)*lgt(p)+v*lgt(b[k])))}
-function clearOut(msg){$('bpanel').style.display='none';$('uppanel').style.display='none';$('rk').innerHTML='';$('stat').textContent=msg||'';$('used').innerHTML='';$('wpanel').style.display='none';LAST=null}
+function clearOut(msg){EFFTOK++;$('bpanel').style.display='none';$('uppanel').style.display='none';$('rk').innerHTML='';$('stat').textContent=msg||'';$('used').innerHTML='';$('wpanel').style.display='none';LAST=null}
 function finalize(arr,k,pk){const w=normalize(arr.map(x=>x[pk][0]),1),q=normalize(arr.map(x=>x[pk][1]),2),s=normalize(arr.map(x=>x[pk][2]),3);
  arr.forEach((x,i)=>{const qq=Math.max(q[i],w[i]);x[k]={w:w[i],q:qq,s:Math.max(s[i],qq)}})}
 function calc(){
@@ -641,10 +640,10 @@ const stOf=r=>STY.indexOf(r.sty)>0?STY.indexOf(r.sty):(+r.est>0?+r.est:(X.hs[Str
  SCN=$('scn').value==='auto'?'auto':+$('scn').value;PPR=pp;{const rv=$('rmw').value;RMW=(rv===''?25:Math.min(100,Math.max(0,+rv)))/100}
  UPS=upsetInfo(valid.map(([r])=>numv(r.odds)),nn,sf,dist,pid);
  if($('popauto').checked)$('popw').value=UPS.rec;
- $('poprec').textContent=`荒れやすさ「${UPS.lab}」(最人気が3着以内に入らない確率 ${pf(UPS.u1)})から、人気の重みの推奨値は ${UPS.rec}% です。`+(UPS.useO?'':'(単勝オッズが未入力のため、推奨値は50%固定です)')+($('popauto').checked?' 自動入力中':' 手入力中');
+ $('poprec').textContent=`荒れやすさ「${UPS.lab}」→ 人気の重みの推奨値 ${UPS.rec}%`+(UPS.useO?'':'(オッズ未入力のため50%固定)')+($('popauto').checked?'(自動入力中)':'(手入力中)');
  {const NM=['ハイペース(早め)','ミドルペース(平均)','スローペース(遅め)'];
   $('scbars').innerHTML=pp.map((v,k)=>`<div class="sbar"><span class="sl">${NM[k]}</span><span class="sb"><i style="width:${v*100}%"></i></span><b>${pf(v)}</b></div>`).join('');
-  $('scnote').textContent=`脚質の構成: 逃げ${cnt[1]}頭・先行${cnt[2]}頭・中団${cnt[3]}頭・後方${cnt[4]+cnt[5]}頭・不明${cnt[0]}頭(入力した脚質を優先し、未入力は過去の脚質から推定)。`}
+  $('scnote').textContent=`脚質の構成: 逃げ${cnt[1]}頭・先行${cnt[2]}頭・中団${cnt[3]}頭・後方${cnt[4]+cnt[5]}頭・不明${cnt[0]}頭。`}
  const popw=(()=>{const v=$('popw').value;return v===''?50:Math.min(100,Math.max(0,+v))})();
  const items=valid.map(([r,i],k)=>({r,inp:Object.assign(rowInp(r,i,valid.length,pid,sf,dist),{sty:sts[k]>0?sts[k]:null})}));
  const used={},miss={};
@@ -674,30 +673,34 @@ const stOf=r=>STY.indexOf(r.sty)>0?STY.indexOf(r.sty):(+r.est>0?+r.est:(X.hs[Str
   ord.map((x,i)=>`<tr class="${i<3?'rk'+(i+1):''}"><td><span class="rb">${i+1}</span></td><td><span class="wk" style="${wkSty(x.r.waku)}">${x.r.uma}</span></td><td style="text-align:left">${mkc(i)}${x.r.name||''}${x.ana?' <span class="ana">★穴</span>':''}</td><td class="${tmode=='win'?'hl':''}">${bar(x.m.w)}</td><td>${bar(x.m.q)}</td><td class="${tmode=='top3'?'hl':''}">${bar(x.m.s)}</td>`+(hasRef?`<td class="ref rl">${x.nrank}</td><td class="ref">${bar(x.n.w)}</td><td class="ref">${bar(x.n.q)}</td><td class="ref">${bar(x.n.s)}</td>`:'')+'</tr>').join('');
  const ul=FACT.filter(([f])=>used[f]).map(x=>x[0]=='sty'?`脚質(${items.length-miss.sty}/${items.length}頭)`:x[1]),nl=FACT.filter(([f])=>!used[f]).map(([f,l])=>f=='gd'?'馬場状態(未選択)':f=='pop'&&pmode=='no'?'人気(設定により未使用)':`${l}(${miss[f]}頭未入力)`);
  $('stat').textContent=label;$('rtitle').textContent=(tmode=='top3'?'予想結果(3着以内に入りそうな順=複勝率順)':'予想結果(勝率順)')+' ・ 展開: '+$('scn').selectedOptions[0].text;
- $('used').innerHTML=`<b>使用した項目:</b> コース・頭数${ul.length?'・'+ul.join('・'):''}<br><b>使わなかった項目:</b> ${nl.length?nl.join('、'):'なし'}`+(hasRef?'<br><span class="note">右側の「参考」は、同じ項目から人気だけを外した予測です(人気に引っ張られていない、馬自身の条件だけの見方)。人気なしでは精度が下がります。</span>':(used.pop?'':(pmode=='no'?'<br><span class="note">人気を考慮しない設定です。</span>':'<br><span class="note">人気が全頭そろっていないため、人気を使わない予測のみです。</span>')));
+ $('used').innerHTML=`<b>使用した項目:</b> コース・頭数${ul.length?'・'+ul.join('・'):''}<br><b>使わなかった項目:</b> ${nl.length?nl.join('、'):'なし'}`+(hasRef?'<br><span class="note">右側の「参考」は人気を外した予測です。</span>':(used.pop?'':(pmode=='no'?'<br><span class="note">人気を考慮しない設定です。</span>':'<br><span class="note">人気が全頭分ないため、人気なしの予測です。</span>')));
 
- $('used').innerHTML+=cand.length?'<br><b>★穴馬候補:</b> '+cand.map(i=>`${res[i].r.uma}番 ${res[i].r.name||''}(${res[i].r.pop}番人気)`).join('、')+'<br><span class="note">人気を使わない予想で、6番人気以下の上位2頭です。過去の検証(2025年)では、候補の3着内率は13.1%(6番人気以下の馬全体は9.3%)で、約4回に1回は候補のうち1頭以上が3着内に入りました。本線とは別に、押さえ用として見てください。</span>':(popAll?'':'<br><span class="note">★穴馬候補は、全頭の人気が入力されると表示します。</span>');
+ $('used').innerHTML+=cand.length?'<br><b>★穴馬候補:</b> '+cand.map(i=>`${res[i].r.uma}番 ${res[i].r.name||''}(${res[i].r.pop}番人気)`).join('、')+'<br><span class="note">人気なし予想で6番人気以下の上位2頭(押さえ用)。</span>':(popAll?'':'<br><span class="note">★穴馬候補は、全頭の人気が入力されると表示します。</span>');
  $('wpanel').style.display='none';
  renderExtra();
  renderBets();
+ scheduleEffects();
 }
 // weights / export
-async function effFor(key,inpKey,pKey,facts,label){
- for(let h=0;h<LAST.res.length;h++){
-  $('wmsg').textContent=`${label}項目の重みを計算中… ${h+1}/${LAST.res.length}`;await new Promise(r=>setTimeout(r,0));
-  const x=LAST.res[h];x[key]={};const p0=predictP({...x[inpKey],cap:1200})[0];
+let EFFTOK=0,EFFTM=null;
+async function effFor(L,key,inpKey,pKey,facts,label,tok){
+ for(let h=0;h<L.res.length;h++){
+  $('wmsg').textContent='重みを計算中… '+(h+1)+'/'+L.res.length;await new Promise(r=>setTimeout(r,0));if(tok!==undefined&&tok!==EFFTOK)return null;
+  const x=L.res[h];x[key]={};const p0=predictP({...x[inpKey],cap:1200})[0];
   for(const [f] of facts){const p1=predictP({...x[inpKey],[f]:null,cap:1200})[0];x[key][f]=p0/Math.max(p1,1e-9)}
  }
- const ws=facts.map(([f,l])=>{const v=LAST.res.map(x=>x[key][f]);return{f,l,raw:v.reduce((t,e)=>t+Math.abs(Math.log(e)),0)/v.length,min:Math.min(...v),max:Math.max(...v)}});
+ const ws=facts.map(([f,l])=>{const v=L.res.map(x=>x[key][f]);return{f,l,raw:v.reduce((t,e)=>t+Math.abs(Math.log(e)),0)/v.length,min:Math.min(...v),max:Math.max(...v)}});
  const tot=ws.reduce((t,x)=>t+x.raw,0)||1;ws.forEach(x=>x.share=x.raw/tot*100);ws.sort((a,b)=>b.share-a.share);return ws;
 }
-async function computeEffects(){
- if(!LAST)return false;if(LAST.weights)return true;
- const uf=FACT.filter(([f])=>LAST.used[f]);
- LAST.weights=await effFor('eff','inp','p',uf,'');
- if(LAST.hasRef)LAST.weights2=await effFor('eff2','inp2','p2',uf.filter(([f])=>f!='pop'),'参考(人気なし)の');
+async function computeEffects(tok){
+ const L=LAST;if(!L)return false;if(L.weights)return true;
+ const uf=FACT.filter(([f])=>L.used[f]);
+ const w1=await effFor(L,'eff','inp','p',uf,'',tok);if(!w1)return false;L.weights=w1;
+ if(L.hasRef){const w2=await effFor(L,'eff2','inp2','p2',uf.filter(([f])=>f!='pop'),'',tok);if(!w2)return false;L.weights2=w2}
  $('wmsg').textContent='';return true;
 }
+function scheduleEffects(){clearTimeout(EFFTM);const tok=++EFFTOK,L=LAST;if(!L)return;
+ EFFTM=setTimeout(async()=>{if(tok!==EFFTOK||LAST!==L)return;const ok=await computeEffects(tok);if(ok&&tok===EFFTOK&&LAST===L)renderWeights()},500)}
 function wtab(ws){return'<tr><th style="text-align:left">項目</th><th>影響度</th><th>勝率倍率(最小)</th><th>勝率倍率(最大)</th></tr>'+(ws.map(x=>`<tr><td style="text-align:left">${x.l}</td><td><span class="bar" style="width:${x.share*1.2}px"></span>${x.share.toFixed(1)}%</td><td>×${x.min.toFixed(2)}</td><td>×${x.max.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan=4 style="text-align:left">全頭そろった項目がないため、コースと頭数のみで計算しています</td></tr>')}
 function mtab(ws,ordArr,key){return'<tr><th>馬番</th><th style="text-align:left">馬名</th>'+ws.map(x=>`<th>${x.l}</th>`).join('')+'</tr>'+ordArr.map(h=>`<tr><td><span class="wk" style="${wkSty(h.r.waku)}">${h.r.uma}</span></td><td style="text-align:left">${h.r.name||''}</td>`+ws.map(x=>`<td class="${h[key][x.f]>=1?'up':'dn'}">×${h[key][x.f].toFixed(2)}</td>`).join('')+'</tr>').join('')}
 function renderWeights(){
@@ -756,7 +759,7 @@ function applyRace(r){
  if(opts.length)$('di').value=opts.includes(r.dist)?r.dist:opts.reduce((a,b)=>Math.abs(b-r.dist)<Math.abs(a-r.dist)?b:a);
  $('rn').value=`${r.place}${r.rno}R ${r.title}`.trim();$('gname').value=r.gname||'';gSync();
  rows=r.rows.map(x=>mk(x));renderGrid();sched();
- $('pdfmsg').textContent=`PDFから${r.rows.length}頭を読み込みました(前走体重を含む)。当日の馬体重・脚質は空欄です。`+(opts.includes(r.dist)?'':`距離${r.dist}mはDBにないため近い距離を選んでいます。`);
+ $('pdfmsg').textContent=`PDFから${r.rows.length}頭を読み込みました。`+(opts.includes(r.dist)?'':`距離${r.dist}mはDBにないため近い距離を選択。`);
 }
 $('pdf').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;$('pdfmsg').textContent='PDFを読み込み中…';
